@@ -1,4 +1,4 @@
-# AI SDLC Platform V3
+# AI SDLC Platform
 
 An open-source, agent-assisted software development lifecycle (SDLC) prototype. V3 takes a project request through requirements analysis, architecture design, human approval, code generation, independent review, isolated tests, and a final human release decision.
 
