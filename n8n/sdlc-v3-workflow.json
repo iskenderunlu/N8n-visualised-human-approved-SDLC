@@ -1,0 +1,288 @@
+{
+  "name": "AI SDLC V3 - Code, Review, Test, Release Gates",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "new-project",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "30000000-0000-4000-8000-000000000001",
+      "name": "New Project Request Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        200,
+        180
+      ],
+      "webhookId": "new-project"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://sdlc-api:8000/api/projects",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.body }}",
+        "options": {}
+      },
+      "id": "30000000-0000-4000-8000-000000000002",
+      "name": "New Project Request",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "approve-design",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "30000000-0000-4000-8000-000000000003",
+      "name": "Approve Design Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        200,
+        440
+      ],
+      "webhookId": "approve-design"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://sdlc-api:8000/api/projects/{{$json.body.project_id}}/approve-design",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { reviewer: $json.body.reviewer, comment: $json.body.comment || '' } }}",
+        "options": {}
+      },
+      "id": "30000000-0000-4000-8000-000000000004",
+      "name": "Approve Design",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "generate-code",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "30000000-0000-4000-8000-000000000005",
+      "name": "Generate Code Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        200,
+        700
+      ],
+      "webhookId": "generate-code"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://sdlc-api:8000/api/projects/{{$json.body.project_id}}/generate-code",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {} }}",
+        "options": {}
+      },
+      "id": "30000000-0000-4000-8000-000000000006",
+      "name": "Generate Code",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        700
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "review-code",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "30000000-0000-4000-8000-000000000007",
+      "name": "Run Independent Review Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        200,
+        960
+      ],
+      "webhookId": "review-code"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://sdlc-api:8000/api/projects/{{$json.body.project_id}}/review",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {} }}",
+        "options": {}
+      },
+      "id": "30000000-0000-4000-8000-000000000008",
+      "name": "Run Independent Review",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        960
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "run-tests",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "30000000-0000-4000-8000-000000000009",
+      "name": "Run Isolated Tests Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        200,
+        1220
+      ],
+      "webhookId": "run-tests"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://sdlc-api:8000/api/projects/{{$json.body.project_id}}/run-tests",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {} }}",
+        "options": {}
+      },
+      "id": "30000000-0000-4000-8000-000000000010",
+      "name": "Run Isolated Tests",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        1220
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "approve-release",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "30000000-0000-4000-8000-000000000011",
+      "name": "Approve Release Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        200,
+        1480
+      ],
+      "webhookId": "approve-release"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://sdlc-api:8000/api/projects/{{$json.body.project_id}}/approve-release",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { reviewer: $json.body.reviewer, comment: $json.body.comment || '' } }}",
+        "options": {}
+      },
+      "id": "30000000-0000-4000-8000-000000000012",
+      "name": "Approve Release",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        1480
+      ]
+    }
+  ],
+  "connections": {
+    "New Project Request Webhook": {
+      "main": [
+        [
+          {
+            "node": "New Project Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approve Design Webhook": {
+      "main": [
+        [
+          {
+            "node": "Approve Design",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Code Webhook": {
+      "main": [
+        [
+          {
+            "node": "Generate Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Independent Review Webhook": {
+      "main": [
+        [
+          {
+            "node": "Run Independent Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Isolated Tests Webhook": {
+      "main": [
+        [
+          {
+            "node": "Run Isolated Tests",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approve Release Webhook": {
+      "main": [
+        [
+          {
+            "node": "Approve Release",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}

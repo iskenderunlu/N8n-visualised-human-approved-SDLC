@@ -1,0 +1,73 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: sdlc
+      POSTGRES_PASSWORD: local_demo_password
+      POSTGRES_DB: sdlc
+    volumes: ["postgres_data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sdlc -d sdlc"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks: [app_net]
+
+  n8n:
+    image: n8nio/n8n:latest
+    restart: unless-stopped
+    ports: ["5678:5678"]
+    environment:
+      DB_TYPE: postgresdb
+      DB_POSTGRESDB_HOST: postgres
+      DB_POSTGRESDB_PORT: 5432
+      DB_POSTGRESDB_DATABASE: sdlc
+      DB_POSTGRESDB_USER: sdlc
+      DB_POSTGRESDB_PASSWORD: local_demo_password
+      N8N_ENCRYPTION_KEY: replace-with-a-long-random-local-key
+      N8N_HOST: localhost
+      N8N_PORT: 5678
+      N8N_PROTOCOL: http
+      WEBHOOK_URL: http://localhost:5678/
+      GENERIC_TIMEZONE: Europe/Istanbul
+    depends_on:
+      postgres: {condition: service_healthy}
+    volumes: ["n8n_data:/home/node/.n8n"]
+    networks: [app_net]
+
+  sdlc-api:
+    build: .
+    restart: unless-stopped
+    ports: ["8000:8000"]
+    environment:
+      LLM_MODE: ${LLM_MODE:-demo}
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5-coder:3b}
+      SANDBOX_URL: http://sandbox:8001
+      ARTIFACT_DIR: /app/artifacts
+    volumes: ["./artifacts:/app/artifacts"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    depends_on: [sandbox]
+    networks: [app_net, sandbox_net]
+
+  sandbox:
+    build: ./sandbox
+    restart: unless-stopped
+    read_only: true
+    tmpfs: ["/tmp:size=128m,noexec,nosuid,nodev"]
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 64
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    networks: [sandbox_net]
+
+volumes:
+  postgres_data:
+  n8n_data:
+
+networks:
+  app_net: {}
+  sandbox_net:
+    internal: true
