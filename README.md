@@ -1,6 +1,6 @@
 # AI SDLC Platform
 
-An open-source, agent-assisted software development lifecycle (SDLC) prototype. V3 takes a project request through requirements analysis, architecture design, human approval, code generation, independent review, isolated tests, and a final human release decision.
+An open-source, agent-assisted software development lifecycle (SDLC) prototype. It takes a project request through requirements analysis, architecture design, human approval, code generation, independent review, isolated tests, and a final human release decision.
 
 > **Safety boundary:** AI agents can generate and inspect code, but they cannot approve a production release or deploy to production. Design approval and release approval remain human decisions.
 
@@ -57,7 +57,7 @@ Supporting services: PostgreSQL (used by n8n), Docker Compose
 | Artifacts | JSON project state and generated project files |
 | Sandbox | Runs generated pytest suites in a separate container |
 | n8n | Webhook-based workflow interface |
-| PostgreSQL | Database service used by n8n; V3 project state is stored in JSON artifacts |
+| PostgreSQL | Database service used by n8n; project state is stored in JSON artifacts |
 
 ## Project lifecycle
 
@@ -98,7 +98,7 @@ The project can first be run in demo mode without a paid API key or a locally in
 ## Quick start (demo mode)
 
 ```bash
-cd ai_sdlc_platform_v3
+cd project_directory
 cp .env.example .env
 docker compose up -d --build
 docker compose ps
@@ -205,7 +205,7 @@ Ollama runs on the host; the API container reaches it through `host.docker.inter
 
 1. Open <http://localhost:5678> and create the local n8n owner account.
 2. In n8n, choose **Workflows → Import from File**.
-3. Select `n8n/sdlc-v3-workflow.json`.
+3. Select `n8n/sdlc-workflow.json`.
 4. Configure and activate the workflow as needed.
 
 The workflow exposes separate webhook steps for project creation, design approval, code generation, code review, test execution, and release approval. Use `/webhook-test/` URLs while testing a workflow and `/webhook/` URLs after activating it.
@@ -241,7 +241,7 @@ This permanently deletes the data stored in those Docker volumes.
 
 ## Security considerations and limitations
 
-- Treat all LLM output as untrusted input. V3 validates generated paths, file types, file count, and payload size before writing files.
+- Treat all LLM output as untrusted input. It validates generated paths, file types, file count, and payload size before writing files.
 - The Sandbox uses a separate container, a non-root user, a read-only root filesystem, dropped Linux capabilities, `no-new-privileges`, resource limits, and an internal Docker network without outbound internet access.
 - Container isolation reduces risk but is not a complete security boundary. Do not run untrusted generated code directly on your host. A hardened production sandbox may require stronger isolation, such as dedicated worker hosts or microVMs.
 - The Code Review Agent uses static heuristics and optional model review. It is not a substitute for a professional security audit, SAST, dependency scanning, or human code review.
@@ -264,7 +264,7 @@ Re-run the tests after making changes; the verification notes above describe the
 ## Repository structure
 
 ```text
-ai_sdlc_platform_v3/
+ai_sdlc_platform/
 ├── app/
 │   ├── agents/
 │   ├── core/
@@ -273,7 +273,7 @@ ai_sdlc_platform_v3/
 │   └── schemas.py
 ├── artifacts/
 ├── n8n/
-│   └── sdlc-v3-workflow.json
+│   └── sdlc-workflow.json
 ├── sandbox/
 ├── tests/
 ├── .env.example
